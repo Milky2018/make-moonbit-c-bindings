@@ -11,8 +11,8 @@ before implementation for low-level FFI syntax, ownership annotations, and
 
 ## Quick Start
 1. Clone or inspect the upstream C/C++ project in a temporary directory.
-2. Identify the public header(s), generated config headers, source layout, and
-   build-time type widths.
+2. Identify the public header(s), generated config headers, source layout,
+   allocator API, and build-time type widths.
 3. Decide the safe MoonBit API surface; do not mechanically expose every C API.
 4. Vendor sources with a deterministic script or link to a system library only
    when that is explicitly desired.
@@ -23,10 +23,10 @@ before implementation for low-level FFI syntax, ownership annotations, and
 
 ## Binding Architecture
 
-Prefer this layout:
+Prefer this layout, adapting names to the library:
 
 ```text
-scripts/prepare.py          # pinned upstream download + generated stubs
+scripts/prepare.py          # optional: pinned upstream download + generated stubs
 moon.mod.json               # preferred/supported native targets
 src/moon.pkg                # native-stub list and file target gates
 src/wrapper.c               # ABI normalization and ownership boundaries
@@ -42,8 +42,8 @@ README.md -> src/README.mbt.md
 ### 1. Survey Upstream
 
 - Read public headers first; they define the binding contract.
-- Record configured widths for typedefs such as `idx_t`, `real_t`, handles,
-  enum backing types, and callback signatures.
+- Record configured widths for project-specific typedefs: index types, scalar
+  types, size/count types, handle types, enum backing types, and callbacks.
 - Separate library APIs from CLI-only, internal, generated, or test code.
 - Look for functions that allocate memory, mutate inputs, store callbacks, or
   require paired `destroy/free` calls.
@@ -65,7 +65,7 @@ README.md -> src/README.mbt.md
 - Flatten sources if MoonBit requires stubs in one package directory, and
   rewrite includes deterministically.
 - Generate configured headers instead of relying on ad hoc compiler flags.
-- Ensure `python3 scripts/prepare.py` can be rerun with no tracked diff.
+- Ensure the vendoring script can be rerun with no tracked diff.
 
 ### 4. Build The FFI Boundary
 
@@ -84,14 +84,14 @@ Run, at minimum:
 moon fmt
 moon check --target all --warn-list +73
 moon test --target native
-python3 scripts/test.py --asan
+python3 <asan-test-script>
 moon info --target native
-python3 scripts/prepare.py
+python3 <vendoring-script>
 git status --short
 ```
 
 For native-only packages, set `"preferred-target": "native"` and
-`"supported-targets": "native"` in `moon.mod.json`.
+the smallest true `"supported-targets"` value in `moon.mod.json`.
 
 ## Required References
 [Lifecycle And Ownership](references/lifecycle-and-ownership.md);

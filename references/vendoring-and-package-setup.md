@@ -20,7 +20,7 @@ Use system linking when:
 
 ## Vendoring Script Checklist
 
-A good `scripts/prepare.py` should:
+A good vendoring script, commonly `scripts/prepare.py`, should:
 
 - Pin upstream commit hashes or release tarballs.
 - Download into an ignored cache directory such as `.prepare/`.
@@ -60,11 +60,15 @@ Do not flatten by basename only; C projects often reuse filenames.
 Many C libraries configure typedef widths at build time. Bindings should make
 that choice explicit.
 
-Example C wrapper checks:
+Example C wrapper checks for a library with configurable index/scalar typedefs:
 
 ```c
-typedef char idx_must_be_i32[(sizeof(idx_t) == sizeof(int32_t)) ? 1 : -1];
-typedef char real_must_be_f32[(sizeof(real_t) == sizeof(float)) ? 1 : -1];
+typedef char index_must_be_i32[
+  (sizeof(library_index_t) == sizeof(int32_t)) ? 1 : -1
+];
+typedef char scalar_must_be_f32[
+  (sizeof(library_scalar_t) == sizeof(float)) ? 1 : -1
+];
 ```
 
 If supporting multiple widths, expose separate MoonBit APIs or packages. Do not
@@ -77,7 +81,7 @@ Native-only bindings should declare module-level target support:
 ```json
 {
   "preferred-target": "native",
-  "supported-targets": "native+llvm"
+  "supported-targets": "native"
 }
 ```
 
@@ -95,8 +99,8 @@ options(
     "upstream#src#foo.c",
   ],
   targets: {
-    "ffi.mbt": [ "native", "llvm" ],
-    "README.mbt.md": [ "native", "llvm" ],
+    "ffi.mbt": [ "native" ],
+    "README.mbt.md": [ "native" ],
   },
 )
 ```

@@ -42,10 +42,10 @@ Run native tests under ASan. A practical script usually:
 - Restores `moon.pkg` after running.
 - On macOS, sets `DYLD_INSERT_LIBRARIES` when the ASan runtime requires it.
 
-Recommended command:
+Recommended command, using the repository's ASan runner:
 
 ```bash
-python3 scripts/test.py --asan
+python3 <asan-test-script>
 ```
 
 If ASan finds an issue, fix the root cause. Do not hide it with flags unless the
@@ -66,7 +66,7 @@ Use `mbt check` blocks:
 ```mbt check
 ///|
 test "example" {
-  let value = public_api()
+  let value = replace_with_real_package_api()
   inspect(value, content="...")
 }
 ```
@@ -84,9 +84,9 @@ Before finishing, run:
 moon fmt
 moon check --target all --warn-list +73
 moon test --target native
-python3 scripts/test.py --asan
+python3 <asan-test-script>
 moon info --target native
-python3 scripts/prepare.py
+python3 <vendoring-script>
 git status --short
 ```
 
