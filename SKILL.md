@@ -50,8 +50,8 @@ README.md -> src/README.mbt.md
 
 ### 2. Design The MoonBit API
 
-- Expose domain types (`Graph`, `Mesh`, `Options`, `Parser`) instead of raw
-  pointers and arrays where possible.
+- Expose domain-specific MoonBit types that match the current C library instead
+  of raw pointers and arrays where possible.
 - Validate shapes and option lengths before entering C.
 - Omit unsafe or misleading C features when the safe wrapper cannot uphold
   their semantics.
